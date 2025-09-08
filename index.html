@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Blog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .fade-in {
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .active-category {
+      background: linear-gradient(135deg, #D87C6C, #B85A48);
+      color: white !important;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+  </style>
+</head>
+<body class="bg-[#FAF4EE] text-[#4B2E2E] font-sans">
+
+  <header class="bg-gradient-to-r from-[#D9A77B] to-[#C77C59] text-white p-8 text-center shadow-lg">
+    <h1 class="text-5xl font-extrabold tracking-wide drop-shadow-lg">My Personal Blog</h1>
+    <p class="mt-3 text-lg text-[#FFE5D4]">Thoughts, Stories & Ideas</p>
+  </header>
+
+  <section class="max-w-6xl mx-auto p-6 flex flex-col md:flex-row justify-between items-center">
+    <div id="categoryBtns" class="space-x-3 mb-4 md:mb-0 flex flex-wrap gap-2">
+      <button onclick="filterPosts('All', this)" class="px-5 py-2 rounded-full bg-[#D9C3B0] text-[#4B2E2E] font-medium hover:shadow-lg transition">All</button>
+      <button onclick="filterPosts('Tech', this)" class="px-5 py-2 rounded-full bg-[#D9C3B0] text-[#4B2E2E] font-medium hover:shadow-lg transition">Tech</button>
+      <button onclick="filterPosts('Travel', this)" class="px-5 py-2 rounded-full bg-[#D9C3B0] text-[#4B2E2E] font-medium hover:shadow-lg transition">Travel</button>
+      <button onclick="filterPosts('Food', this)" class="px-5 py-2 rounded-full bg-[#D9C3B0] text-[#4B2E2E] font-medium hover:shadow-lg transition">Food</button>
+    </div>
+    <input type="text" id="searchInput" onkeyup="searchPosts()" placeholder="🔍 Search by title..."
+      class="px-5 py-2 border border-[#CBB29C] rounded-full w-64 focus:outline-none focus:ring-2 focus:ring-[#D87C6C] bg-[#FFF6F0] placeholder-[#B85A48]">
+  </section>
+
+  <section id="blogContainer" class="max-w-6xl mx-auto p-6 grid grid-cols-1 md:grid-cols-3 gap-6"></section>
+
+  <div class="flex justify-center space-x-3 my-6" id="pagination"></div>
+
+  <script>
+   const posts = [
+  { title: "AI in Everyday Life", category: "Tech", desc: "Latest trends in AI.", date: "2025-09-01", img: "https://assets.aboutamazon.com/dims4/default/e73bc85/2147483647/strip/true/crop/4093x2304+7+0/resize/1240x698!/quality/90/?url=https%3A%2F%2Famazon-blogs-brightspot.s3.amazonaws.com%2F36%2F59%2Feba4adcc4f88a972b5639ed1dde0%2Fadobestock-712831308.jpeg" },
+  { title: "Top 10 Travel Destinations", category: "Travel", desc: "Must-visit places in 2025.", date: "2025-08-20", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_uzV84jX4xgeE2SB89KHkNvpwGTyznpTBaQ&s" },
+  { title: "Healthy Food Tips", category: "Food", desc: "Eat healthy, live better.", date: "2025-08-15", img: "https://www.niagarahealth.on.ca/files/PlateWebNew.jpg" },
+  { title: "Blockchain Beyond Cryptocurrency", category: "Tech", desc: "Secure, transparent systems everywhere.", date: "2025-08-28", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNMz4MR-kKYF7ItS74ohIAKIJMkV3QAWnLAg&s" },
+  { title: "Flavorful Marinades", category: "Food", desc: "Enhance dishes with delicious marinades.", date: "2025-10-07", img: "https://www.ambitiouskitchen.com/wp-content/uploads/2022/08/Grilled-Sesame-Chicken-6.jpg" },
+  { title: "Journey Through Japan", category: "Travel", desc: "Temples, sushi, and landscapes.", date: "2025-09-01", img: "https://www.touristjapan.com/wp-content/uploads/2025/02/map-of-tokyo-japan-shinjuku-1024x683.jpg" },
+  { title: "A Beginner's Guide to Coding", category: "Tech", desc: "Start programming step by step.", date: "2025-09-20", img: "https://i.insider.com/60144316a7c0c4001991dde6?width=800&format=jpeg&auto=webp" },
+  { title: "Decadent Chocolate Desserts", category: "Food", desc: "Rich, indulgent chocolate treats.", date: "2025-09-03", img: "https://tropolite.com/media/blogs/pexels-ella-olsson-3026810_2000x_GsLDRlZ.webp" },
+  { title: "Exploring the Alps", category: "Travel", desc: "Majestic mountains and trails.", date: "2025-09-05", img: "https://res.cloudinary.com/enchanting/q_70,f_auto,w_6720,h_4480,c_fit/exodus-web/2023/05/Oeschinensee-mountain-lake-.jpg" },
+];
+
+    let currentPage = 1;
+    const postsPerPage = 6;
+    let filteredPosts = posts;
+
+    function displayPosts() {
+      const container = document.getElementById("blogContainer");
+      container.innerHTML = "";
+
+      const start = (currentPage - 1) * postsPerPage;
+      const end = start + postsPerPage;
+      const paginatedPosts = filteredPosts.slice(start, end);
+
+      if (paginatedPosts.length === 0) {
+        container.innerHTML = `<div class="col-span-1 md:col-span-3 text-center py-10">
+                                <p class="text-2xl text-[#4B2E2E] font-semibold">No posts found.</p>
+                                <p class="text-[#B85A48] mt-2">Try a different filter or search term.</p>
+                              </div>`;
+        document.getElementById("pagination").innerHTML = "";
+        return;
+      }
+
+      paginatedPosts.forEach(post => {
+        const card = document.createElement("div");
+        card.className = "bg-gradient-to-b from-[#FFF6F0] to-[#FFEDE0] border border-[#E8DCCF] rounded-xl shadow-md overflow-hidden fade-in hover:shadow-xl transition transform hover:-translate-y-1.5";
+        card.innerHTML = `
+          <img src="${post.img}" class="w-full h-48 object-cover rounded-t-xl">
+          <div class="p-5">
+            <h2 class="text-xl font-bold mb-2 text-[#4B2E2E]">${post.title}</h2>
+            <p class="text-sm text-[#D87C6C] font-medium mb-2">${post.date} | ${post.category}</p>
+            <p class="text-[#5C4634]">${post.desc}</p>
+          </div>`;
+        container.appendChild(card);
+      });
+
+      displayPagination();
+    }
+
+    function displayPagination() {
+      const totalPages = Math.ceil(filteredPosts.length / postsPerPage);
+      const pagination = document.getElementById("pagination");
+      pagination.innerHTML = "";
+
+      if (totalPages <= 1) return;
+
+      for (let i = 1; i <= totalPages; i++) {
+        pagination.innerHTML += `
+          <button onclick="goToPage(${i})"
+            class="px-4 py-2 rounded-full transition ${i === currentPage 
+              ? 'bg-gradient-to-r from-[#D87C6C] to-[#B85A48] text-white shadow-md' 
+              : 'bg-[#D9C3B0] text-[#4B2E2E] hover:shadow-lg hover:bg-[#E0B39C]'}">
+            ${i}
+          </button>`;
+      }
+    }
+
+    function goToPage(page) {
+      if (page < 1 || page > Math.ceil(filteredPosts.length / postsPerPage)) return;
+      currentPage = page;
+      displayPosts();
+    }
+
+    function filterPosts(category, btn) {
+      filteredPosts = category === "All" ? posts : posts.filter(post => post.category === category);
+      currentPage = 1;
+      document.querySelectorAll("#categoryBtns button").forEach(b => b.classList.remove("active-category"));
+      btn.classList.add("active-category");
+      displayPosts();
+    }
+
+    function searchPosts() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      filteredPosts = posts.filter(post => post.title.toLowerCase().includes(query));
+      currentPage = 1;
+      displayPosts();
+    }
+
+    displayPosts();
+  </script>
+</body>
+</html>
