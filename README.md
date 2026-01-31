@@ -47,6 +47,6 @@ Open index.html in your preferred browser to view the blog.
 3.**Explore Features**
 Use the category buttons to filter posts.
 
-Use the search bar to find posts by title.
+4.**Use the search bar to find posts by title.**
 
-Navigate between pages using the pagination buttons.
+5. **Navigate between pages using the pagination buttons.**
