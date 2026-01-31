@@ -28,7 +28,7 @@ A **responsive and interactive personal blog website** built using **HTML, CSS, 
 
 - `index.html` – Main blog page  
 - Inline **JavaScript** – Handles filtering, search, pagination, and post rendering  
-- Tailwind CDN – Used for rapid styling and responsive design  
+- Tailwind CSS – Used for rapid styling and responsive design  
 
 ---
 
@@ -49,4 +49,4 @@ Use the category buttons to filter posts.
 
 4.**Use the search bar to find posts by title.**
 
-5. **Navigate between pages using the pagination buttons.**
+5.**Navigate between pages using the pagination buttons.**
