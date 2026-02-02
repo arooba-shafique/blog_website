@@ -28,7 +28,10 @@
   </header>
 
   <section class="max-w-6xl mx-auto p-6 flex flex-col md:flex-row justify-between items-center">
-    <div id="categoryBtns" class="space-x-3 mb-4 md:mb-0 flex flex-wrap gap-2">
+<div
+  id="categoryBtns"
+  class="mb-4 md:mb-0 flex flex-nowrap overflow-x-auto gap-2 md:overflow-visible"
+>
       <button onclick="filterPosts('All', this)" class="px-5 py-2 rounded-full bg-[#D9C3B0] text-[#4B2E2E] font-medium hover:shadow-lg transition">All</button>
       <button onclick="filterPosts('Tech', this)" class="px-5 py-2 rounded-full bg-[#D9C3B0] text-[#4B2E2E] font-medium hover:shadow-lg transition">Tech</button>
       <button onclick="filterPosts('Travel', this)" class="px-5 py-2 rounded-full bg-[#D9C3B0] text-[#4B2E2E] font-medium hover:shadow-lg transition">Travel</button>
